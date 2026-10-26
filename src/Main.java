@@ -167,6 +167,7 @@ public class Main {
         fares.add(new EconomyFare(5000));
         fares.add(new BusinessFare(5000));
         fares.add(new CharterFare(5000));
+        fares.add(new PremiumEconomyFare(5000));
         fares.add(new ComposedFare("Бизнес-гибкий", 5000, new ServiceClass("Бизнес", 2.5),
                 new FullRefund(), new FreeExchange()));
 
