@@ -130,7 +130,7 @@ public class Flight {
     }
 
     public void sellTicket(int count) {
-        if (count <= 0) {
+        if (count == 0) {
             throw new IllegalArgumentException(
                     "Количество билетов должно быть больше нуля, получено: " + count);
         }
