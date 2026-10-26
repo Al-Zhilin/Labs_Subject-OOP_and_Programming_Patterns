@@ -122,7 +122,7 @@ public class Flight {
     }
 
     public double getLoadPercent() {
-        return (double) getSoldSeats() * 100 / getSoldSeats();
+        return (double) getSoldSeats() * 100 / getTotalSeats();
     }
 
     public void sellTicket() {
