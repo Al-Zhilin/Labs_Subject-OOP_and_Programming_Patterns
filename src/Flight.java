@@ -1,3 +1,7 @@
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
 public class Flight {
 
     // ---------- Статические члены (задание 2) ----------
@@ -14,6 +18,7 @@ public class Flight {
     private final Route route;       // Route неизменяем, поэтому final + геттер безопасны
     private final Seat[] seats;      // композиция: места создаются здесь и наружу не отдаются
     private final BaggagePolicy baggagePolicy;   // правило багажа приходит извне
+    private final LocalDate departureDate;       // дата вылета; null - дата не назначена
 
     // ---------- Конструкторы ----------
 
@@ -23,6 +28,11 @@ public class Flight {
 
     public Flight(String number, Route route, int totalSeats, int soldSeats,
                   BaggagePolicy baggagePolicy) {
+        this(number, route, totalSeats, soldSeats, baggagePolicy, null);
+    }
+
+    public Flight(String number, Route route, int totalSeats, int soldSeats,
+                  BaggagePolicy baggagePolicy, LocalDate departureDate) {
         if (number == null || number.isBlank()) {
             throw new IllegalArgumentException("Номер рейса не может быть пустым");
         }
@@ -51,6 +61,7 @@ public class Flight {
         this.number = number.trim();
         this.route = route;
         this.baggagePolicy = baggagePolicy;
+        this.departureDate = departureDate;
 
         // Места создаются вместе с рейсом; первые soldSeats из них уже заняты
         this.seats = new Seat[totalSeats];
@@ -79,6 +90,11 @@ public class Flight {
     /** Безопасно: Route неизменяем, испортить его через ссылку нельзя. */
     public Route getRoute() {
         return route;
+    }
+
+    /** Дата вылета или null, если она не назначена. */
+    public LocalDate getDepartureDate() {
+        return departureDate;
     }
 
     public int getTotalSeats() {
@@ -134,6 +150,31 @@ public class Flight {
                 left--;
             }
         }
+    }
+
+    /** Номера свободных мест по возрастанию. Возвращается копия, места наружу не отдаются. */
+    public List<Integer> getFreeSeatNumbers() {
+        List<Integer> free = new ArrayList<>();
+        for (Seat seat : seats) {
+            if (!seat.isOccupied()) {
+                free.add(seat.getNumber());
+            }
+        }
+        return free;
+    }
+
+    /** Занять конкретное место. Нет такого места или оно занято - отказ. */
+    public void occupySeat(int seatNumber) {
+        if (seatNumber < 1 || seatNumber > seats.length) {
+            throw new IllegalArgumentException(
+                    "Нет места с номером " + seatNumber + " на рейсе " + number);
+        }
+        Seat seat = seats[seatNumber - 1];
+        if (seat.isOccupied()) {
+            throw new IllegalStateException(
+                    "Место " + seatNumber + " на рейсе " + number + " уже занято");
+        }
+        seat.occupy();
     }
 
     /** Доплата за багаж считается по правилу, которое рейсу передали при создании. */

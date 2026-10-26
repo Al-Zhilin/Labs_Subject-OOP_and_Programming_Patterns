@@ -197,6 +197,20 @@ public class Main {
         }
         sochi.sellTicket(3);
         System.out.println("Места создаются вместе с рейсом, продано по местам: " + sochi);
+
+        // ================= ЛР3. Сервис с внедрёнными зависимостями =================
+        System.out.println();
+        System.out.println("=== ЛР3. Бронирование (реальные источники времени и случайности создаются только здесь) ===");
+
+        BookingService booking = new BookingService(
+                new SystemTimeSource(), new JavaRandomSource(), new SchedulePersistence(new Schedule()));
+        Flight tomorrow = new Flight("SU-8001", new Route("Москва", "Сочи"), 100, 0,
+                new OneBagPolicy(), java.time.LocalDate.now().plusDays(1));
+        booking.addToSchedule(tomorrow);
+        booking.sellTickets("SU-8001", 2);
+        System.out.println("Сбор за позднее бронирование (вылет завтра, билет 5000): "
+                + booking.lateBookingFee(tomorrow, 5000));
+        System.out.println("Случайное место: " + booking.assignRandomSeat(tomorrow));
     }
 
     /** Клиентский код: знает только Fare и Flight, какой именно тариф и правило багажа - не знает. */

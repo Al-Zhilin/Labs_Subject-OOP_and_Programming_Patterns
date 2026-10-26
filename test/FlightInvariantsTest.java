@@ -192,6 +192,41 @@ class FlightInvariantsTest {
         assertEquals(70, flight(100, 30).getFreeSeats());
     }
 
+    // ---------- Занятие конкретного места ----------
+
+    @Test
+    void занятое_место_исчезает_из_списка_свободных() {
+        Flight flight = flight(5, 0);
+
+        flight.occupySeat(3);
+
+        assertEquals(java.util.List.of(1, 2, 4, 5), flight.getFreeSeatNumbers());
+    }
+
+    @Test
+    void нельзя_занять_уже_занятое_место() {
+        Flight flight = flight(5, 2);
+
+        assertThrows(IllegalStateException.class, () -> flight.occupySeat(2));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1, 6})
+    void нельзя_занять_место_с_несуществующим_номером(int seatNumber) {
+        Flight flight = flight(5, 0);
+
+        assertThrows(IllegalArgumentException.class, () -> flight.occupySeat(seatNumber));
+    }
+
+    @Test
+    void список_свободных_мест_это_копия_и_его_изменение_не_влияет_на_рейс() {
+        Flight flight = flight(5, 0);
+
+        flight.getFreeSeatNumbers().clear();
+
+        assertEquals(5, flight.getFreeSeats());
+    }
+
     // ---------- Багаж ----------
 
     @Test
