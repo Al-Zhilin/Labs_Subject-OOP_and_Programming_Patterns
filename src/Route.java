@@ -14,6 +14,11 @@ public final class Route {
         String from = departure.trim();
         String to = destination.trim();
 
+        if (from.equalsIgnoreCase(to)) {
+            throw new IllegalArgumentException(
+                    "Пункты вылета и назначения не должны совпадать: " + from);
+        }
+
         this.departure = from;
         this.destination = to;
     }
