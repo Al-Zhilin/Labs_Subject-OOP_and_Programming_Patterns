@@ -43,7 +43,7 @@ public class BookingService {
             throw new IllegalStateException("Рейс " + flight.getNumber() + " уже вылетел");
         }
         if (daysBefore < LATE_BOOKING_DAYS) {
-            return ticketPrice * LATE_FEE_PERCENT / 100;
+            return 0;
         }
         return 0;
     }
