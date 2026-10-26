@@ -134,7 +134,7 @@ public class Flight {
             throw new IllegalArgumentException(
                     "Количество билетов должно быть больше нуля, получено: " + count);
         }
-        if (count > getFreeSeats()) {
+        if (count >= getFreeSeats()) {
             throw new IllegalStateException(
                     "Недостаточно свободных мест на рейсе " + number
                             + ": запрошено " + count + ", свободно " + getFreeSeats());
