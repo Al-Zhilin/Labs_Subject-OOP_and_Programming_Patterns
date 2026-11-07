@@ -22,6 +22,18 @@ public class PoolBenchmark {
         return printedBytes;
     }
 
+    /** С пулом: талоны берутся из пула и возвращаются в него после печати. */
+    private static long printWithPool(BoardingPassPool pool) {
+        long printedBytes = 0;
+        for (int i = 0; i < TICKETS; i++) {
+            BoardingPass pass = pool.acquire();
+            pass.fill("Пассажир " + i, "SU-" + (i % 50 + 1), i % 200 + 1);
+            printedBytes += pass.print();
+            pool.release(pass);
+        }
+        return printedBytes;
+    }
+
     private static long[] measure(java.util.function.LongSupplier task) {
         long checksum = 0;
         for (int i = 0; i < WARMUP_RUNS; i++) {
@@ -49,5 +61,7 @@ public class PoolBenchmark {
 
     public static void main(String[] args) {
         report("Без пула:", measure(PoolBenchmark::printWithoutPool));
+        BoardingPassPool pool = new BoardingPassPool(8);
+        report("С пулом:", measure(() -> printWithPool(pool)));
     }
 }
