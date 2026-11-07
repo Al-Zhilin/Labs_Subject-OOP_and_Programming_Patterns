@@ -221,6 +221,21 @@ public class Main {
         TicketPriceService priceService = new TicketPriceService(fareRules);
         System.out.println("Цена бизнес-билета (база 5000, багаж 30 кг): "
                 + priceService.price("Бизнес", 5000, tomorrow, 30));
+
+        Booking reservation = new BookingBuilder()
+                .flight(tomorrow)
+                .passenger("Иванов Иван")
+                .seat(10)
+                .baggageKg(25)
+                .meal(MealType.VEGETARIAN)
+                .insured(true)
+                .build();
+        System.out.println(reservation);
+        try {
+            new BookingBuilder().flight(tomorrow).passenger("Иванов Иван").build();
+        } catch (IllegalStateException e) {
+            System.out.println("Бронирование без места: " + e.getMessage());
+        }
     }
 
     /** Клиентский код: знает только Fare и Flight, какой именно тариф и правило багажа - не знает. */
