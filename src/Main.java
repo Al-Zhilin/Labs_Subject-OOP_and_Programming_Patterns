@@ -163,10 +163,11 @@ public class Main {
         Flight noBag = new Flight("DP-7007", new Route("Сочи", "Москва"), 100, 0, new NoBaggagePolicy());
         Flight[] flights = {sochi, kazan, noBag};
 
+        FareFactory fareFactory = new DefaultFareFactory();
         List<Fare> fares = new ArrayList<>();
-        fares.add(new EconomyFare(5000));
-        fares.add(new BusinessFare(5000));
-        fares.add(new CharterFare(5000));
+        fares.add(fareFactory.create("Эконом", 5000));
+        fares.add(fareFactory.create("Бизнес", 5000));
+        fares.add(fareFactory.create("Чартер", 5000));
         fares.add(new PremiumEconomyFare(5000));
         fares.add(new ComposedFare("Бизнес-гибкий", 5000, new ServiceClass("Бизнес", 2.5),
                 new FullRefund(), new FreeExchange()));
