@@ -211,6 +211,15 @@ public class Main {
         System.out.println("Сбор за позднее бронирование (вылет завтра, билет 5000): "
                 + booking.lateBookingFee(tomorrow, 5000));
         System.out.println("Случайное место: " + booking.assignRandomSeat(tomorrow));
+
+        // ================= ЛР4. Правила тарифов вместо одиночки =================
+        System.out.println();
+        System.out.println("=== ЛР4. Точка сборки: правила тарифов создаются здесь один раз ===");
+
+        FareRules fareRules = new StandardFareRules();
+        TicketPriceService priceService = new TicketPriceService(fareRules);
+        System.out.println("Цена бизнес-билета (база 5000, багаж 30 кг): "
+                + priceService.price("Бизнес", 5000, tomorrow, 30));
     }
 
     /** Клиентский код: знает только Fare и Flight, какой именно тариф и правило багажа - не знает. */

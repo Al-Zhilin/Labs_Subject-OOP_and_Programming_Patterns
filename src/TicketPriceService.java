@@ -1,6 +1,15 @@
 /** Расчёт цены билета по классу обслуживания: множитель берётся из правил тарифов. */
 public class TicketPriceService {
 
+    private final FareRules rules;
+
+    public TicketPriceService(FareRules rules) {
+        if (rules == null) {
+            throw new IllegalArgumentException("Правила тарифов не заданы");
+        }
+        this.rules = rules;
+    }
+
     public double price(String serviceClass, double basePrice, Flight flight, double baggageKg) {
         if (basePrice <= 0) {
             throw new IllegalArgumentException("Базовая цена должна быть больше нуля: " + basePrice);
@@ -8,8 +17,6 @@ public class TicketPriceService {
         if (flight == null) {
             throw new IllegalArgumentException("Рейс не задан");
         }
-        // Зависимость спрятана внутри метода: по сигнатуре класса её не видно
-        double multiplier = FareRules.getInstance().multiplierFor(serviceClass);
-        return basePrice * multiplier + flight.getBaggageSurcharge(baggageKg);
+        return basePrice * rules.multiplierFor(serviceClass) + flight.getBaggageSurcharge(baggageKg);
     }
 }
