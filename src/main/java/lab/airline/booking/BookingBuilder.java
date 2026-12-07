@@ -65,8 +65,8 @@ public class BookingBuilder {
             throw new IllegalStateException("Место " + seatNumber + " на рейсе "
                     + flight.getNumber() + " уже занято");
         }
-        if (baggageKg < 0) {
-            throw new IllegalArgumentException("Вес багажа не может быть отрицательным: " + baggageKg);
+        if (!Double.isFinite(baggageKg) || baggageKg < 0) {
+            throw new IllegalArgumentException("Вес багажа должен быть конечным и неотрицательным: " + baggageKg);
         }
         if (meal == null) {
             throw new IllegalArgumentException("Тип питания не задан");

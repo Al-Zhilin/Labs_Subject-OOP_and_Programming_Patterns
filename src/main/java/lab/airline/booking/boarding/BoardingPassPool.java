@@ -24,14 +24,14 @@ public class BoardingPassPool {
     }
 
     /** Выдать талон. Если все выданы, создаётся новый (пул не блокирует работу). */
-    public BoardingPass acquire() {
+    public synchronized BoardingPass acquire() {
         BoardingPass pass = free.isEmpty() ? new BoardingPass() : free.pop();
         issued.add(pass);
         return pass;
     }
 
     /** Принять талон обратно. Состояние очищается здесь, следующий получатель увидит чистый талон. */
-    public void release(BoardingPass pass) {
+    public synchronized void release(BoardingPass pass) {
         if (pass == null) {
             throw new IllegalArgumentException("Талон не задан");
         }
@@ -44,11 +44,11 @@ public class BoardingPassPool {
         }
     }
 
-    public int getFreeCount() {
+    public synchronized int getFreeCount() {
         return free.size();
     }
 
-    public int getIssuedCount() {
+    public synchronized int getIssuedCount() {
         return issued.size();
     }
 }

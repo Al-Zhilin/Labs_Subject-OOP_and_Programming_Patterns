@@ -27,6 +27,7 @@ java -cp target/classes lab.airline.Main
 ```
 
 Для запуска из IntelliJ IDEA откройте `src/main/java/lab/airline/Main.java` и запустите метод `main`.
+Отдельный запуск пяти заданий ЛР5 — `java -cp target/classes lab.airline.Lab5Demo`.
 
 ## Классы
 

@@ -7,6 +7,7 @@ public interface PartnerBookingSystem {
     int SUCCESS = 0;
     int FLIGHT_NOT_FOUND = 10;
     int SERVICE_UNAVAILABLE = 20;
+    int TIMEOUT = 21;
 
     Reply requestFlight(String flightNumber);
 

@@ -42,6 +42,9 @@ public class BoardingPass {
         }
         byte[] text = ("ПОСАДОЧНЫЙ ТАЛОН | " + passenger + " | рейс " + flightNumber
                 + " | место " + seatNumber).getBytes(StandardCharsets.UTF_8);
+        if (text.length > buffer.length) {
+            throw new IllegalArgumentException("Данные посадочного талона не помещаются в буфер печати");
+        }
         System.arraycopy(text, 0, buffer, 0, text.length);
         usedBytes = text.length;
         return usedBytes;

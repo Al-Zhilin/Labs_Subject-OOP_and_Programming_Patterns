@@ -23,11 +23,6 @@ import lab.airline.flight.Route;
 import lab.airline.flight.baggage.NoBaggagePolicy;
 import lab.airline.flight.baggage.OneBagPolicy;
 import lab.airline.flight.baggage.TwoBagsPolicy;
-import lab.airline.flight.source.FlightDetails;
-import lab.airline.flight.source.FlightSource;
-import lab.airline.flight.source.FlightSourceException;
-import lab.airline.flight.source.partner.PartnerBookingSystem;
-import lab.airline.flight.source.partner.PartnerFlightSourceAdapter;
 import lab.airline.schedule.Schedule;
 import lab.airline.schedule.SchedulePersistence;
 
@@ -270,30 +265,7 @@ public class Main {
             System.out.println("Бронирование без места: " + e.getMessage());
         }
 
-        System.out.println();
-        System.out.println("=== ЛР5. Адаптер системы бронирования партнёра ===");
-        PartnerBookingSystem partner = flightNumber -> {
-            if ("PT-501".equals(flightNumber)) {
-                var data = new PartnerBookingSystem.FlightData(
-                        flightNumber, "AP-202", "AP-101", "2027-01-15 09:30", 155);
-                return new PartnerBookingSystem.Reply(PartnerBookingSystem.SUCCESS, data);
-            }
-            return new PartnerBookingSystem.Reply(PartnerBookingSystem.FLIGHT_NOT_FOUND, null);
-        };
-        FlightSource flightSource = new PartnerFlightSourceAdapter(partner);
-        printFlightDetails(flightSource, "PT-501");
-        printFlightDetails(flightSource, "PT-999");
-    }
-
-    private static void printFlightDetails(FlightSource source, String flightNumber) {
-        try {
-            FlightDetails flight = source.findByNumber(flightNumber);
-            System.out.printf("Рейс %s [%s], вылет %s, момент в UTC %s, длительность %d мин.%n",
-                    flight.number(), flight.route(), flight.departure(), flight.departure().toInstant(),
-                    flight.duration().toMinutes());
-        } catch (FlightSourceException e) {
-            System.out.println("Ошибка источника рейсов: " + e.getMessage());
-        }
+        Lab5Demo.main(args);
     }
 
     /** Клиентский код: знает только Fare и Flight, какой именно тариф и правило багажа - не знает. */

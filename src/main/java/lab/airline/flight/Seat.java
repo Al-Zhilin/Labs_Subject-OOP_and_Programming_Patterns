@@ -25,4 +25,8 @@ public class Seat {
     void occupy() {
         occupied = true;
     }
+
+    void release() {
+        occupied = false;
+    }
 }

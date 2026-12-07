@@ -4,6 +4,7 @@ import lab.airline.flight.Route;
 import lab.airline.flight.source.FlightDetails;
 import lab.airline.flight.source.FlightSource;
 import lab.airline.flight.source.FlightSourceException;
+import lab.airline.flight.source.FlightSourceTimeoutException;
 
 import java.time.DateTimeException;
 import java.time.Duration;
@@ -29,6 +30,7 @@ public class PartnerFlightSourceAdapter implements FlightSource {
             "AP-303", new Airport("BER", ZoneId.of("Europe/Berlin"))
     );
 
+
     private final PartnerBookingSystem partner;
 
     public PartnerFlightSourceAdapter(PartnerBookingSystem partner) {
@@ -47,6 +49,8 @@ public class PartnerFlightSourceAdapter implements FlightSource {
                     throw new FlightSourceException("Рейс " + flightNumber + " не найден");
             case PartnerBookingSystem.SERVICE_UNAVAILABLE ->
                     throw new FlightSourceException("Система партнёра временно недоступна");
+            case PartnerBookingSystem.TIMEOUT ->
+                    throw new FlightSourceTimeoutException("Истекло время ожидания ответа по рейсу " + flightNumber);
             default -> throw new FlightSourceException(
                     "Неизвестный код ответа партнёра: " + reply.statusCode());
         };

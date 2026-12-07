@@ -6,6 +6,8 @@ import lab.airline.flight.baggage.NoBaggagePolicy;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Supplier;
 
 public class Flight {
 
@@ -106,7 +108,7 @@ public class Flight {
         return seats.length;
     }
 
-    public int getSoldSeats() {
+    public synchronized int getSoldSeats() {
         int sold = 0;
         for (Seat seat : seats) {
             if (seat.isOccupied()) {
@@ -134,7 +136,7 @@ public class Flight {
         sellTicket(1);
     }
 
-    public void sellTicket(int count) {
+    public synchronized void sellTicket(int count) {
         if (count <= 0) {
             throw new IllegalArgumentException(
                     "Количество билетов должно быть больше нуля, получено: " + count);
@@ -158,7 +160,7 @@ public class Flight {
     }
 
     /** Номера свободных мест по возрастанию. Возвращается копия, места наружу не отдаются. */
-    public List<Integer> getFreeSeatNumbers() {
+    public synchronized List<Integer> getFreeSeatNumbers() {
         List<Integer> free = new ArrayList<>();
         for (Seat seat : seats) {
             if (!seat.isOccupied()) {
@@ -169,7 +171,7 @@ public class Flight {
     }
 
     /** Занять конкретное место. Нет такого места или оно занято - отказ. */
-    public void occupySeat(int seatNumber) {
+    public synchronized void occupySeat(int seatNumber) {
         if (seatNumber < 1 || seatNumber > seats.length) {
             throw new IllegalArgumentException(
                     "Нет места с номером " + seatNumber + " на рейсе " + number);
@@ -180,6 +182,22 @@ public class Flight {
                     "Место " + seatNumber + " на рейсе " + number + " уже занято");
         }
         seat.occupy();
+    }
+
+    /** Удерживает место на время оформления билета и освобождает его при ошибке. */
+    public synchronized <T> T withSeatReservation(int seatNumber, Supplier<T> issueTicket) {
+        Objects.requireNonNull(issueTicket);
+        occupySeat(seatNumber);
+        boolean issued = false;
+        try {
+            T ticket = issueTicket.get();
+            issued = true;
+            return ticket;
+        } finally {
+            if (!issued) {
+                seats[seatNumber - 1].release();
+            }
+        }
     }
 
     /** Доплата за багаж считается по правилу, которое рейсу передали при создании. */

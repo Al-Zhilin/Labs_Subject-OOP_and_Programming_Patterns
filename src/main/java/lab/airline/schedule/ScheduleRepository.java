@@ -12,5 +12,10 @@ public interface ScheduleRepository {
 
     Optional<Flight> findByNumber(String number);
 
+    default Flight requireByNumber(String number) {
+        return findByNumber(number).orElseThrow(
+                () -> new IllegalArgumentException("Рейса " + number + " нет в расписании"));
+    }
+
     List<Flight> findAll();
 }

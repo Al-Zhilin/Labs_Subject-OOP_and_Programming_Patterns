@@ -3,6 +3,7 @@ package lab.airline.flight.source.partner;
 import lab.airline.flight.source.FlightDetails;
 import lab.airline.flight.source.FlightSource;
 import lab.airline.flight.source.FlightSourceException;
+import lab.airline.flight.source.FlightSourceTimeoutException;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -58,6 +59,14 @@ class PartnerFlightSourceAdapterTest {
         var error = assertThrows(FlightSourceException.class, () -> source.findByNumber("PT-501"));
 
         assertEquals("Система партнёра временно недоступна", error.getMessage());
+    }
+
+    @Test
+    void переводит_код_таймаута_в_отдельное_исключение() {
+        FlightSource source = new PartnerFlightSourceAdapter(number ->
+                new PartnerBookingSystem.Reply(PartnerBookingSystem.TIMEOUT, null));
+
+        assertThrows(FlightSourceTimeoutException.class, () -> source.findByNumber("PT-501"));
     }
 
     @Test
