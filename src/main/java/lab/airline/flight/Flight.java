@@ -1,7 +1,11 @@
 package lab.airline.flight;
 
+import lab.airline.fare.pricing.BasicTicketPricing;
+import lab.airline.fare.pricing.TicketPricingStrategy;
 import lab.airline.flight.baggage.BaggagePolicy;
 import lab.airline.flight.baggage.NoBaggagePolicy;
+import lab.airline.flight.lifecycle.FlightState;
+import lab.airline.flight.lifecycle.FlightStatus;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -26,6 +30,8 @@ public class Flight {
     private final Seat[] seats;      // композиция: места создаются здесь и наружу не отдаются
     private final BaggagePolicy baggagePolicy;   // правило багажа приходит извне
     private final LocalDate departureDate;       // дата вылета; null - дата не назначена
+    private TicketPricingStrategy pricingStrategy;
+    private FlightState state = FlightState.scheduled();
 
     // ---------- Конструкторы ----------
 
@@ -40,6 +46,11 @@ public class Flight {
 
     public Flight(String number, Route route, int totalSeats, int soldSeats,
                   BaggagePolicy baggagePolicy, LocalDate departureDate) {
+        this(number, route, totalSeats, soldSeats, baggagePolicy, departureDate, new BasicTicketPricing());
+    }
+
+    public Flight(String number, Route route, int totalSeats, int soldSeats,
+                  BaggagePolicy baggagePolicy, LocalDate departureDate, TicketPricingStrategy pricingStrategy) {
         if (number == null || number.isBlank()) {
             throw new IllegalArgumentException("Номер рейса не может быть пустым");
         }
@@ -69,6 +80,7 @@ public class Flight {
         this.route = route;
         this.baggagePolicy = baggagePolicy;
         this.departureDate = departureDate;
+        this.pricingStrategy = Objects.requireNonNull(pricingStrategy, "Стратегия ценообразования не задана");
 
         // Места создаются вместе с рейсом; первые soldSeats из них уже заняты
         this.seats = new Seat[totalSeats];
@@ -132,11 +144,44 @@ public class Flight {
         return (double) getSoldSeats() * 100 / getTotalSeats();
     }
 
+    public synchronized void setPricingStrategy(TicketPricingStrategy pricingStrategy) {
+        this.pricingStrategy = Objects.requireNonNull(pricingStrategy, "Стратегия ценообразования не задана");
+    }
+
+    public synchronized double priceForFare(double farePrice) {
+        return pricingStrategy.price(farePrice, getLoadPercent());
+    }
+
+    public synchronized FlightStatus status() {
+        return state.status();
+    }
+
+    public synchronized void openCheckIn() {
+        state = state.openCheckIn();
+    }
+
+    public synchronized void startBoarding() {
+        state = state.startBoarding();
+    }
+
+    public synchronized void depart() {
+        state = state.depart();
+    }
+
+    public synchronized void arrive() {
+        state = state.arrive();
+    }
+
+    public synchronized void cancel() {
+        state = state.cancel();
+    }
+
     public void sellTicket() {
         sellTicket(1);
     }
 
     public synchronized void sellTicket(int count) {
+        state.requireSalesOpen();
         if (count <= 0) {
             throw new IllegalArgumentException(
                     "Количество билетов должно быть больше нуля, получено: " + count);
@@ -172,6 +217,7 @@ public class Flight {
 
     /** Занять конкретное место. Нет такого места или оно занято - отказ. */
     public synchronized void occupySeat(int seatNumber) {
+        state.requireSalesOpen();
         if (seatNumber < 1 || seatNumber > seats.length) {
             throw new IllegalArgumentException(
                     "Нет места с номером " + seatNumber + " на рейсе " + number);

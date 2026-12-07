@@ -21,6 +21,6 @@ public class TicketPriceService {
         if (flight == null) {
             throw new IllegalArgumentException("Рейс не задан");
         }
-        return basePrice * rules.multiplierFor(serviceClass) + flight.getBaggageSurcharge(baggageKg);
+        return flight.priceForFare(basePrice * rules.multiplierFor(serviceClass)) + flight.getBaggageSurcharge(baggageKg);
     }
 }
