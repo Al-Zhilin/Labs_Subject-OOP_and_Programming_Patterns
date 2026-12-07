@@ -15,7 +15,7 @@
 | `booking`, `booking.boarding` | Бронирование, посадочные талоны и замер пула |
 | `fare` | Тарифы, расчёт цены, правила обмена и возврата |
 | `src/test/java/lab/airline` | Тесты в пакетах соответствующих классов |
-| `docs` | [Тесты ЛР3](docs/TESTS.md), [отчёт ЛР4](docs/REPORT4.md), [отчёт ЛР5](docs/REPORT5.md), [отчёт ЛР6](docs/REPORT6.md) |
+| `docs` | [Тесты ЛР3](docs/TESTS.md), [отчёт ЛР4](docs/REPORT4.md), [отчёт ЛР5](docs/REPORT5.md), [отчёт ЛР6](docs/REPORT6.md), [отчёт ЛР7](docs/REPORT7.md) |
 
 ## Запуск
 
@@ -29,6 +29,7 @@ java -cp target/classes lab.airline.Main
 Для запуска из IntelliJ IDEA откройте `src/main/java/lab/airline/Main.java` и запустите метод `main`.
 Отдельный запуск пяти заданий ЛР5 — `java -cp target/classes lab.airline.Lab5Demo`.
 Отдельный запуск пяти заданий ЛР6 — `java -cp target/classes lab.airline.Lab6Demo`.
+Отдельный запуск пяти заданий ЛР7 — `java -cp target/classes lab.airline.Lab7Demo`.
 
 ## Классы
 
