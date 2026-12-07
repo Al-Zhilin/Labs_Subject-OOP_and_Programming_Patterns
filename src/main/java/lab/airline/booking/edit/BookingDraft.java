@@ -11,6 +11,7 @@ import java.util.Objects;
 public class BookingDraft {
     private final Flight flight;
     private final String passenger;
+    private final Object mementoOwner = new Object();
     private Snapshot details;
 
     public BookingDraft(Flight flight, String passenger, Fare initialFare) {
@@ -24,6 +25,18 @@ public class BookingDraft {
 
     public synchronized Snapshot snapshot() {
         return details;
+    }
+
+    public synchronized Memento save() {
+        return new Memento(mementoOwner, details);
+    }
+
+    public synchronized void restoreFrom(Memento memento) {
+        Objects.requireNonNull(memento, "Снимок не задан");
+        if (memento.owner != mementoOwner) {
+            throw new IllegalArgumentException("Снимок принадлежит другому черновику");
+        }
+        details = memento.saved;
     }
 
     public synchronized Booking toBooking() {
@@ -71,5 +84,16 @@ public class BookingDraft {
     }
 
     public record Snapshot(Integer seatNumber, double baggageKg, Fare fare, boolean cancelled) {
+    }
+
+    /** Непрозрачный снимок. Прочитать и восстановить состояние может только BookingDraft. */
+    public static final class Memento {
+        private final Object owner;
+        private final Snapshot saved;
+
+        private Memento(Object owner, Snapshot saved) {
+            this.owner = owner;
+            this.saved = saved;
+        }
     }
 }

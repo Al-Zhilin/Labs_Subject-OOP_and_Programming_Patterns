@@ -1,16 +1,20 @@
 package lab.airline.flight;
 
+import lab.airline.events.ListenerRegistry;
+import lab.airline.events.Subscription;
 import lab.airline.fare.pricing.BasicTicketPricing;
 import lab.airline.fare.pricing.TicketPricingStrategy;
 import lab.airline.flight.baggage.BaggagePolicy;
 import lab.airline.flight.baggage.NoBaggagePolicy;
 import lab.airline.flight.lifecycle.FlightState;
 import lab.airline.flight.lifecycle.FlightStatus;
+import lab.airline.flight.lifecycle.FlightStatusChanged;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class Flight {
@@ -32,6 +36,7 @@ public class Flight {
     private final LocalDate departureDate;       // дата вылета; null - дата не назначена
     private TicketPricingStrategy pricingStrategy;
     private FlightState state = FlightState.scheduled();
+    private final ListenerRegistry<FlightStatusChanged> statusChanges = new ListenerRegistry<>();
 
     // ---------- Конструкторы ----------
 
@@ -156,24 +161,38 @@ public class Flight {
         return state.status();
     }
 
+    public synchronized boolean canSellTickets() {
+        return state.canSellTickets();
+    }
+
+    public Subscription subscribeToStatus(Consumer<? super FlightStatusChanged> listener) {
+        return statusChanges.subscribe(listener);
+    }
+
     public synchronized void openCheckIn() {
-        state = state.openCheckIn();
+        changeState(state.openCheckIn());
     }
 
     public synchronized void startBoarding() {
-        state = state.startBoarding();
+        changeState(state.startBoarding());
     }
 
     public synchronized void depart() {
-        state = state.depart();
+        changeState(state.depart());
     }
 
     public synchronized void arrive() {
-        state = state.arrive();
+        changeState(state.arrive());
     }
 
     public synchronized void cancel() {
-        state = state.cancel();
+        changeState(state.cancel());
+    }
+
+    private void changeState(FlightState next) {
+        FlightStatus previous = state.status();
+        state = next;
+        statusChanges.publish(new FlightStatusChanged(number, route, previous, next.status()));
     }
 
     public void sellTicket() {

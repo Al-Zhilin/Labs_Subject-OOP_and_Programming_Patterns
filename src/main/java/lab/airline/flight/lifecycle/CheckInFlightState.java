@@ -17,7 +17,7 @@ final class CheckInFlightState implements FlightState {
     }
 
     @Override
-    public void requireSalesOpen() {
-        // Продажи открыты.
+    public boolean canSellTickets() {
+        return true;
     }
 }

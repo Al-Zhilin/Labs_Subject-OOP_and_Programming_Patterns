@@ -29,8 +29,14 @@ public sealed interface FlightState permits ScheduledFlightState, CheckInFlightS
         throw forbidden("отменить рейс");
     }
 
+    default boolean canSellTickets() {
+        return false;
+    }
+
     default void requireSalesOpen() {
-        throw forbidden("продать билет");
+        if (!canSellTickets()) {
+            throw forbidden("продать билет");
+        }
     }
 
     private IllegalStateException forbidden(String action) {

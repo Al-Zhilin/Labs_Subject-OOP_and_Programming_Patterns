@@ -267,6 +267,7 @@ public class Main {
 
         Lab5Demo.main(args);
         Lab6Demo.main(args);
+        Lab7Demo.main(args);
     }
 
     /** Клиентский код: знает только Fare и Flight, какой именно тариф и правило багажа - не знает. */
