@@ -44,14 +44,14 @@ public abstract class Fare {
     // ---------- Общий алгоритм: final, наследники его менять не могут ----------
 
     /**
-     Итоговая цена = цена тарифа + доплата за багаж по правилу рейса.
+     Итоговая цена = цена тарифа после стратегии рейса + доплата за багаж.
      final: расчёт цены один для всех тарифов, иначе итог зависел бы от прихоти наследника.
      */
     public final double calculatePrice(Flight flight, double baggageKg) {
         if (flight == null) {
             throw new IllegalArgumentException("Рейс не задан");
         }
-        return basePrice * getPriceMultiplier() + flight.getBaggageSurcharge(baggageKg);
+        return flight.priceForFare(basePrice * getPriceMultiplier()) + flight.getBaggageSurcharge(baggageKg);
     }
 
     // Сколько денег вернут клиенту. final: проверка данных одна для всех

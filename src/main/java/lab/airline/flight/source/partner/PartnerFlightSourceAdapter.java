@@ -27,6 +27,7 @@ public class PartnerFlightSourceAdapter implements FlightSource {
     private static final Map<String, Airport> AIRPORTS = Map.of(
             "AP-101", new Airport("SVO", ZoneId.of("Europe/Moscow")),
             "AP-202", new Airport("SVX", ZoneId.of("Asia/Yekaterinburg")),
+
             "AP-303", new Airport("BER", ZoneId.of("Europe/Berlin"))
     );
 
